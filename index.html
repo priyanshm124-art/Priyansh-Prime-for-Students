@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Student Progress Tracker</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --background: #f3f4f6;
+            --surface: #ffffff;
+            --text: #1f2937;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 768px) {
+            .container { grid-template-columns: 1fr; }
+        }
+        .card {
+            background: var(--surface);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        h2 { margin-top: 0; color: var(--primary); }
+        
+        /* Timer Styles */
+        .timer-display {
+            font-size: 3rem;
+            font-weight: bold;
+            text-align: center;
+            margin: 10px 0;
+        }
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn-secondary { background: #4b5563; }
+
+        /* Progress Bar */
+        .progress-container {
+            background: #e5e7eb;
+            border-radius: 10px;
+            height: 20px;
+            width: 100%;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        .progress-bar {
+            background: #10b981;
+            height: 100%;
+            width: 40%;
+            transition: width 0.3s;
+        }
+
+        /* Lists */
+        ul { list-style: none; padding: 0; }
+        li {
+            padding: 10px;
+            background: #f9fafb;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+
+    <h1 style="text-align: center; color: var(--primary);">🎓 My Study Hub</h1>
+    
+    <div class="container">
+        <div class="card">
+            <h2>📊 Overall Syllabus Progress</h2>
+            <p>Course Completion Rate</p>
+            <div class="progress-container">
+                <div class="progress-bar" id="syllabus-progress" style="width: 50%;"></div>
+            </div>
+            <p id="progress-text">2 out of 4 topics completed (50%)</p>
+            
+            <h3>Subject Checklists</h3>
+            <ul>
+                <li>
+                    <label><input type="checkbox" class="topic-check" checked onclick="updateProgress()"> Mathematics: Calculus</label>
+                </li>
+                <li>
+                    <label><input type="checkbox" class="topic-check" checked onclick="updateProgress()"> Physics: Thermodynamics</label>
+                </li>
+                <li>
+                    <label><input type="checkbox" class="topic-check" onclick="updateProgress()"> Chemistry: Organic Bonding</label>
+                </li>
+                <li>
+                    <label><input type="checkbox" class="topic-check" onclick="updateProgress()"> Computer Science: Databases</label>
+                </li>
+            </ul>
+        </div>
+
+        <div class="card" style="text-align: center;">
+            <h2>⏱️ Focus Pomodoro Timer</h2>
+            <div class="timer-display" id="timer">25:00</div>
+            <button class="btn" id="start-btn" onclick="toggleTimer()">Start</button>
+            <button class="btn btn-secondary" onclick="resetTimer()">Reset</button>
+        </div>
+
+        <div class="card" style="grid-column: span 2;">
+            <h2>📝 Today's Study Tasks</h2>
+            <div style="display: flex; gap: 10px;">
+                <input type="text" id="task-input" placeholder="e.g., Read 5 pages of History..." style="flex: 1; padding: 10px; border-radius: 6px; border: 1px solid #ccc;">
+                <button class="btn" onclick="addTask()">Add Task</button>
+            </div>
+            <ul id="task-list">
+                <li>Finish Math homework <button class="btn btn-secondary" onclick="this.parentElement.remove()">X</button></li>
+                <li>Review Flashcards <button class="btn btn-secondary" onclick="this.parentElement.remove()">X</button></li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // --- POMODORO TIMER LOGIC ---
+        let timer;
+        let timeLeft = 1500; // 25 minutes in seconds
+        let isRunning = false;
+
+        function updateTimerDisplay() {
+            let minutes = Math.floor(timeLeft / 60);
+            let seconds = timeLeft % 60;
+            document.getElementById('timer').innerText = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function toggleTimer() {
+            if (isRunning) {
+                clearInterval(timer);
+                document.getElementById('start-btn').innerText = 'Start';
+            } else {
+                timer = setInterval(() => {
+                    if (timeLeft > 0) {
+                        timeLeft--;
+                        updateTimerDisplay();
+                    } else {
+                        clearInterval(timer);
+                        alert("Time's up! Take a break.");
+                        resetTimer();
+                    }
+                }, 1000);
+                document.getElementById('start-btn').innerText = 'Pause';
+            }
+            isRunning = !isRunning;
+        }
+
+        function resetTimer() {
+            clearInterval(timer);
+            timeLeft = 1500;
+            isRunning = false;
+            document.getElementById('start-btn').innerText = 'Start';
+            updateTimerDisplay();
+        }
+
+        // --- PROGRESS TRACKER LOGIC ---
+        function updateProgress() {
+            const checkboxes = document.querySelectorAll('.topic-check');
+            const checked = document.querySelectorAll('.topic-check:checked');
+            const percentage = Math.round((checked.length / checkboxes.length) * 100);
+            
+            document.getElementById('syllabus-progress').style.width = percentage + '%';
+            document.getElementById('progress-text').innerText = `${checked.length} out of ${checkboxes.length} topics completed (${percentage}%)`;
+        }
+
+        // --- TASK LIST LOGIC ---
+        function addTask() {
+            const input = document.getElementById('task-input');
+            if (input.value.trim() === '') return;
+
+            const li = document.createElement('li');
+            li.innerHTML = `${input.value} <button class="btn btn-secondary" onclick="this.parentElement.remove()">X</button>`;
+            
+            document.getElementById('task-list').appendChild(li);
+            input.value = '';
+        }
+        
+        // Initial setup run
+        updateProgress();
+    </script>
+</body>
+</html>
